@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -13,8 +12,8 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    public const ROLE_USER = 1;
-    public const ROLE_ADMIN = 2;
+    public const ROLE_USER = 0;
+    public const ROLE_ADMIN = 1;
 
     protected $fillable = [
         'name',
@@ -34,17 +33,17 @@ class User extends Authenticatable implements MustVerifyEmail
         'role' => 'integer',
     ];
 
-    public function isAdmin(): bool
+    public function getAdminStatusAttribute(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function attendanceRecords(): HasMany
+    public function attendanceRecords()
     {
         return $this->hasMany(AttendanceRecord::class);
     }
 
-    public function attendanceCorrectRequests(): HasMany
+    public function attendanceCorrectRequests()
     {
         return $this->hasMany(AttendanceCorrectRequest::class);
     }
